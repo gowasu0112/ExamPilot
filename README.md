@@ -1,64 +1,35 @@
-<p align="center"><img src="docs/media/logo.png" alt="ExamPilot" width="92"></p>
+<p align="center"><img src="docs/media/logo.png" alt="ExamPilot" width="88"></p>
 <h1 align="center">ExamPilot</h1>
-<p align="center"><strong>从第一张课件，到考前最后一张速背卡。</strong></p>
-<p align="center"><a href="https://github.com/gowasu0112/ExamPilot/raw/refs/heads/main/examples/ExamPilot-demo.html">下载交互示例</a> · <a href="#在-codex-中使用">安装 Skill</a> · <a href="README_EN.md">English</a></p>
 
-把课件和老师划的范围交给 AI。ExamPilot 按章节带你复习，讲解旁边就能核对原页。下次学习时，带上进度文件，从上次停下的地方继续。
+[English](README_EN.md) · [使用规则](skills/exampilot/SKILL.md) · [更新记录](CHANGELOG.md)
 
-![计量经济学示例，从逐页核对到错题反馈和关键词速背](docs/media/tour.gif)
+**v0.2 · 只在聊天里复习。** 上传课件，告诉 AI 考什么。从第一节到最后一轮速背，你可以随时追问、整组作答，再说一句“继续”。
 
-<sub>根据示例程序的交互状态绘制 · 静态图可查看 [逐页学](docs/media/study.png) 和 [错题解析](docs/media/quiz.png)</sub>
+## 开始一门课
 
-## 先试一次
-
-[下载示例 HTML](https://github.com/gowasu0112/ExamPilot/raw/refs/heads/main/examples/ExamPilot-demo.html)，在浏览器打开。无需登录或安装，示例使用自编的计量经济学讲义。
-
-| 逐页学 | 随堂练 | 速背卡 |
-| --- | --- | --- |
-| 对照原页和讲解，亲自标记已核对的内容。 | 点击完成单选、多选和判断题，查看错因。 | 先看关键词回忆答案，再展开完整要点。 |
-
-**v0.1 · 免费原型**　复习页生成后可以离线打开。制作自己的课程需要支持 Skill 的 AI 工具，消耗该工具的额度，无需额外申请模型密钥。
-
-## 在 Codex 中使用
-
-在支持技能安装的 Codex 环境中输入以下命令。安装前请检查文件内容。
+在支持技能安装的 Codex 中安装前先检查源码。
 
 ```text
 $skill-installer install https://github.com/gowasu0112/ExamPilot/tree/main/skills/exampilot
 ```
 
-也可手动将整个 `skills/exampilot` 文件夹复制到项目的 `.agents/skills/` 下。确认宿主识别到 exampilot，再添加课件并发送：
+也可以把整个 `skills/exampilot` 放到项目的 `.agents/skills/` 下。添加课件后试试这样说。
 
-> 使用 $exampilot 复习这份讲义。闭卷，第 3 页明确不考，只出可点击的客观题。先带我学完第一节，用原页核对，再做题。全对只报得分。
+> 使用 $exampilot 复习这门课。闭卷，第 3 页不考。按课件顺序一次讲完一节，先讲后测，只出客观题。
 
-课件解析使用 Python 3.10+ 和 PyMuPDF（`python -m pip install PyMuPDF`）。直接导入 PPT/PPTX 还需本机 LibreOffice，命令行能找到 soffice 或 libreoffice。也可以事先导出 PDF。
+| 你发的消息 | 助手如何接着学 |
+| --- | --- |
+| “第二个概念没听懂” | 解释后回到原来的位置，保留待答题 |
+| “B AC 对 D 错” | 整组批改。全对只报分，有错只讲错题 |
+| “老师说这节不考” | 跳过对应内容，取消冲突题目 |
+| “明天就考了” | 快速过一遍范围，再回到老师和笔记标出的重点 |
+| “只给我背诵关键词” | 在聊天中列得分点，按需展开 |
 
-## 它如何工作
+### 能力边界
 
-1. 本地脚本提取文字和原页截图，以“文件序号.页码”定位。课件转换和扫描件可能遗漏内容，公式、图表应对照原页。
-2. 宿主模型依据考试规则编写章节和题目。编译器检查准入页、排除页、禁考词、题型与答案结构。仍需人工核对语义、答案和知识覆盖。
-3. 浏览器独立运行复习页。核对进度代表你标记的页数。课件内容和答案会嵌入文件，适合自测。
-4. 浏览器会尝试保存进度。换设备请导出 JSON，在同一版练习页导入。想让 AI 接着讲时把记录传回对话。浏览器与 AI 暂无自动同步。
+- 无需额外模型密钥，使用当前 AI 的额度。无需打开网页或导出学习进度。续学依赖对话可见内容，新会话可能需要补充断点。
+- 讲解和练习由模型生成。教师要求优先，推测单独标注。请核对关键公式和考试范围。
+- 可选的原页索引需要 Python 3.10+ 和 PyMuPDF。PPT/PPTX 转换还需 LibreOffice。把课件放在私有目录，注意宿主的文件与隐私设置。
+- 旧版 HTML 示例和编译工具保留用于回归测试。纯对话流程不调用它们。
 
-## 开发与验证
-
-在项目根目录执行。示例与测试仅用 Python 标准库。
-
-```bash
-python skills/exampilot/scripts/pilot.py demo trial.html
-python -m unittest discover -s tests
-```
-
-处理真实课件时，在仓库外新建私人目录。以下示例假定已在项目根目录，private 为本地临时目录。
-
-```bash
-python skills/exampilot/scripts/pilot.py index private/index.json notes.pdf
-# 让宿主按 scripts/demo.json 的格式写 private/lesson.json，页号要对应本次索引
-python skills/exampilot/scripts/pilot.py build private/index.json private/lesson.json private/lesson.html
-```
-
-每次索引使用新的输出名，避免覆盖已有原页。不要公开课件、私人笔记、进度或含有课程内容的 HTML。若将材料交给云端 AI，数据处理遵循相应宿主的设置。
-
-[更新记录](CHANGELOG.md)
-
-[查看使用规则](skills/exampilot/SKILL.md) · [参与改进](CONTRIBUTING.md)
+[参与改进](CONTRIBUTING.md)

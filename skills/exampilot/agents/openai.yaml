@@ -1,3 +1,3 @@
 interface:
   display_name: ExamPilot 期末复习
-  short_description: 按课件原页引导复习，保留考试范围、点击练习和续学进度
+  short_description: 在当前聊天中按原页复习、随时追问、整组答题并接续上次进度
