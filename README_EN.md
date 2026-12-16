@@ -3,7 +3,9 @@
 
 [中文](README.md) · [Instructions](skills/exampilot/SKILL.md)
 
-**v0.2 · Study in one conversation.** Add your slides and exam rules. Ask questions mid-lesson, submit answers together and review the mistakes without switching pages.
+**v0.2.1 · Study in one conversation.** Add your slides and exam rules. Ask questions mid-lesson, submit answers together and review the mistakes without switching pages.
+
+Ask follow-ups at any point. The tutor pauses and keeps the original step across further questions. Say “continue” to resume. Asking about option B does not submit an answer.
 
 ## Install in Codex
 
