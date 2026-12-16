@@ -1,18 +1,27 @@
-# ExamPilot · 期末复习搭子
+<p align="center"><img src="docs/media/logo.png" alt="ExamPilot" width="92"></p>
+<h1 align="center">ExamPilot</h1>
+<p align="center"><strong>从第一张课件，到考前最后一张速背卡。</strong></p>
+<p align="center"><a href="https://github.com/gowasu0112/ExamPilot/raw/refs/heads/main/examples/ExamPilot-demo.html">下载交互示例</a> · <a href="#在-codex-中使用">安装 Skill</a> · <a href="README_EN.md">English</a></p>
 
-[English](README_EN.md) · [体验示例](examples/ExamPilot-demo.html) · [使用规则](skills/exampilot/SKILL.md) · [参与改进](CONTRIBUTING.md)
+把课件和老师划的范围交给 AI。ExamPilot 按章节带你复习，讲解旁边就能核对原页。下次学习时，带上进度文件，从上次停下的地方继续。
 
-把课件交给你常用的 AI，按老师划定的考试范围，带你学完第一节、做完第一组题，再从上次停下的地方继续。
+![计量经济学示例，从逐页核对到错题反馈和关键词速背](docs/media/tour.gif)
 
-**v0.1 · 免费原型**　支持宿主 Agent 读取的 Skill 和可离线打开的复习页。无需单独申请模型密钥。生成讲解与试题会使用宿主自己的额度。
+<sub>根据示例程序的交互状态绘制 · 静态图可查看 [逐页学](docs/media/study.png) 和 [错题解析](docs/media/quiz.png)</sub>
 
 ## 先试一次
 
-打开上方「体验示例」，下载 HTML 文件后用浏览器打开。先在「逐页学」中核对示例讲义，再到「随堂练」点击单选、多选和判断题。答错会显示原因，最后切换到「速背卡」回忆关键词。演示使用自编的计量经济学内容，无需登录。
+[下载示例 HTML](https://github.com/gowasu0112/ExamPilot/raw/refs/heads/main/examples/ExamPilot-demo.html)，在浏览器打开。无需登录或安装，示例使用自编的计量经济学讲义。
+
+| 逐页学 | 随堂练 | 速背卡 |
+| --- | --- | --- |
+| 对照原页和讲解，亲自标记已核对的内容。 | 点击完成单选、多选和判断题，查看错因。 | 先看关键词回忆答案，再展开完整要点。 |
+
+**v0.1 · 免费原型**　复习页生成后可以离线打开。制作自己的课程需要支持 Skill 的 AI 工具，消耗该工具的额度，无需额外申请模型密钥。
 
 ## 在 Codex 中使用
 
-发布到 main 后，在支持技能安装的 Codex 环境中输入以下命令。安装前请检查文件内容。
+在支持技能安装的 Codex 环境中输入以下命令。安装前请检查文件内容。
 
 ```text
 $skill-installer install https://github.com/gowasu0112/ExamPilot/tree/main/skills/exampilot
@@ -51,3 +60,5 @@ python skills/exampilot/scripts/pilot.py build private/index.json private/lesson
 每次索引使用新的输出名，避免覆盖已有原页。不要公开课件、私人笔记、进度或含有课程内容的 HTML。若将材料交给云端 AI，数据处理遵循相应宿主的设置。
 
 [更新记录](CHANGELOG.md)
+
+[查看使用规则](skills/exampilot/SKILL.md) · [参与改进](CONTRIBUTING.md)
