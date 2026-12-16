@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ExamPilot · 复习室</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f5f5f0;color:#193934;font:16px/1.75 system-ui,"Microsoft Yahei",sans-serif;max-width:1260px;padding:0 4% 50px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:20px 0;border-bottom:1px solid #d9dfd9}strong{font-size:21px;letter-spacing:-.7px}strong:before{content:"✦";background:#15584b;color:#dcf494;border-radius:11px;padding:4px 8px;margin-right:9px}small,footer{font-size:13px;color:#56706c}h1{font:700 clamp(25px,4vw,38px)/1.4 system-ui;margin:5px 0}h2{font-size:21px;line-height:1.55}section{margin:32px 0 22px}main{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{background:white;padding:24px;border:1px solid #e1e5df;border-radius:21px;min-width:0}button{font:inherit;font-size:14px;border:1px solid #dce3df;border-radius:11px;padding:9px 14px;cursor:pointer;color:inherit;background:white}button:hover{border-color:#158573}button.on,.primary{color:white;background:#14584a;border-color:#14584a}button:disabled{opacity:.45;cursor:default}#sheet{background:#f7f8f4;white-space:pre-wrap;margin:20px 0;padding:24px;font:18px/1.85 Georgia,serif;border-left:4px solid #9bbb6e;border-radius:4px;overflow-wrap:anywhere}img{display:block;margin:18px auto;width:100%;cursor:zoom-in}#right{min-height:380px;display:flex;flex-direction:column;gap:12px}#right .row:last-child{margin-top:auto}.tip{background:#edf5df;border-radius:12px;padding:14px}.option{text-align:left;width:100%;font-size:16px}.bad{background:#ffefe4}footer{margin:18px 0}progress{accent-color:#196b59;width:100%;height:7px}dialog{max-width:97vw;max-height:96vh;border:none;border-radius:18px}dialog img{width:auto;max-width:none;cursor:zoom-out}p{margin:0 0 16px}#file{display:none}button:focus-visible{outline:3px solid #b5ce67}
+@media(max-width:780px){main{grid-template-columns:1fr}article{padding:17px}#right{min-height:0}#sheet{font-size:15px;padding:12px}section{margin:18px 0}header{padding:14px 0}nav{width:100%}nav button{flex:1}}
+</style>
+<header><strong>ExamPilot</strong><div><button id="save">导出进度</button> <button id="load">导入进度</button><input type="file" id="file" accept=".json"></div></header>
+<section class="row"><div><small id="course"></small><h1 id="lesson"></h1></div><nav id="tabs"></nav></section>
+<main><article id="left"></article><article id="right" aria-live="polite"></article></main>
+<footer id="status"></footer><dialog id="zoom"><button onclick="this.parentNode.close()">关闭原页</button></dialog>
+<script>
+const d={"course": "计量经济学 · 示例课", "lesson": "多重共线性", "cards": [{"page": "1.1", "title": "先看解释变量之间的关系", "note": "两个解释变量高度相关时，模型很难区分它们各自的贡献。完全线性相关会使普通最小二乘估计没有唯一解。", "key": "完全相关 → 无唯一解"}, {"page": "1.2", "title": "再看估计精度", "note": "在其他条件相同且满足外生性时，高度但不完全的共线性可能增大系数标准误，却不会单独导致估计有偏。", "key": "标准误可能变大 ≠ 有偏"}], "quiz": [{"page": "1.1", "type": "单选", "ask": "若两个解释变量满足 X₂ = 2X₁，最直接的后果是什么？", "options": ["系数没有唯一的最小二乘解", "误差项一定异方差", "样本量一定不足"], "answer": [0], "why": "两列线性相关，无法分别识别各自的系数。"}, {"page": "1.2", "type": "多选", "ask": "其他条件相同且满足外生性时，高度但不完全的共线性可能造成哪些现象？", "options": ["标准误变大", "估计必然有偏", "单个系数较难显著"], "answer": [0, 2], "why": "标准误增大会降低检验精度。共线性本身不破坏外生性。"}, {"page": "1.2", "type": "判断", "ask": "仅凭解释变量之间高度相关，就可以判定估计有偏。", "options": ["正确", "错误"], "answer": [1], "why": "高度相关本身不足以推出偏误。"}], "refs": {"1.1": {"file": "示例讲义", "num": 1, "text": "完全多重共线性\n\nX₂ = 2X₁\n\n解释变量存在精确线性关系时，设计矩阵不满列秩，系数无法唯一确定。"}, "1.2": {"file": "示例讲义", "num": 2, "text": "不完全多重共线性\n\nVIFⱼ = 1 / (1 − Rⱼ²)\n\n其他条件不变时，辅助回归的拟合优度越高，方差膨胀越明显。外生性仍成立时，估计保持无偏。"}}, "key": "b0ef8f00832f1276eadc"}, $=id=>document.getElementById(id),key='exampilot-'+d.key
+let s={key:d.key,lesson:d.lesson,m:0,i:0,j:0,answers:{},seen:[],pick:[]}
+const equal=(x,y)=>JSON.stringify(x)===JSON.stringify(y)
+function valid(a,q){return Array.isArray(a)&&new Set(a).size===a.length&&a.every(n=>Number.isInteger(n)&&n>=0&&n<q.options.length)&&(q.type==='多选'||a.length<=1)}
+function restore(t){
+const x=JSON.parse(t)
+if(x.key!==d.key||![0,1,2].includes(x.m)||!Number.isInteger(x.i)||!d.cards[x.i]||!Number.isInteger(x.j)||!d.quiz[x.j]||!Array.isArray(x.seen)||!x.seen.every(k=>Object.hasOwn(d.refs,k))||!valid(x.pick,d.quiz[x.j])||!x.answers||Array.isArray(x.answers)||typeof x.answers!=='object'||!Object.entries(x.answers).every(([k,v])=>/^\d+$/.test(k)&&d.quiz[k]&&valid(v,d.quiz[k])&&v.length))throw Error('请使用同一节、同一版本导出的进度')
+s=x
+}
+try{if(localStorage[key])restore(localStorage[key])}catch{}
+$('course').textContent=d.course;$('lesson').textContent=d.lesson
+function el(parent,tag,text,cls=''){let e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e}
+function btn(p,label,fn,cls=''){let b=el(p,'button',label,cls);b.onclick=()=>{fn();render()};return b}
+function render(){
+let l=$('left'),r=$('right'),t=$('tabs');l.replaceChildren();r.replaceChildren();t.replaceChildren()
+;['逐页学','随堂练','速背卡'].forEach((a,i)=>btn(t,a,()=>s.m=i,s.m===i?'on':''))
+const q=d.quiz[s.j],card=d.cards[s.i],k=s.m===1?q.page:card.page,ref=d.refs[k],seen=s.seen.includes(k)
+let row=el(l,'div','','row');el(row,'small',ref.file+'  /  P'+ref.num)
+btn(row,seen?'✓ 已核对':'标记已核对',()=>s.seen=seen?s.seen.filter(a=>a!==k):s.seen.concat(k),seen?'on':'')
+if(ref.src){let im=el(l,'img','');im.src=ref.src;im.alt='原页 '+ref.num;im.onclick=()=>{let z=$('zoom');z.querySelector('img')?.remove();let big=im.cloneNode();big.onclick=()=>z.close();z.append(big);z.showModal()}}
+else el(l,'div',ref.text).id='sheet'
+el(l,'small','本节原页核对  '+new Set(s.seen).size+' / '+Object.keys(d.refs).length)
+let bar=el(l,'progress','');bar.max=Object.keys(d.refs).length;bar.value=new Set(s.seen).size
+if(s.m!==1){
+el(r,'small',(s.m?'关键词回忆':'本节讲解')+'   /   '+(s.i+1)+' of '+d.cards.length)
+el(r,'h2',s.m?card.key:card.title)
+if(s.m){let de=el(r,'details','');el(de,'summary','展开完整要点');el(de,'p',card.note)}
+else {el(r,'p',card.note);el(r,'div',card.key,'tip')}
+let b=el(r,'div','','row');btn(b,'上一页',()=>s.i--).disabled=s.i===0
+let last=s.i===d.cards.length-1
+btn(b,last?'开始练习 →':'下一页 →',()=>last?s.m=1:s.i++,'primary')
+}else{
+let a=s.answers[s.j],pick=a||s.pick,done=Object.keys(s.answers).length
+let score=d.quiz.filter((v,i)=>equal(s.answers[i],v.answer)).length
+el(r,'small',q.type+'   /   第 '+(s.j+1)+' 题，共 '+d.quiz.length+' 题  ·  已答 '+done)
+el(r,'h2',q.ask)
+q.options.forEach((v,i)=>{let active=pick.includes(i);let b=btn(r,String.fromCharCode(65+i)+'   '+v,()=>s.pick=q.type==='多选'?(active?pick.filter(n=>n!==i):pick.concat(i).sort((x,y)=>x-y)):[i],'option'+(active?' on':''));b.disabled=!!a;b.setAttribute('aria-pressed',active)})
+if(a&&!equal(a,q.answer))el(r,'div','正确答案 '+q.answer.map(n=>String.fromCharCode(65+n)).join('')+' · '+q.why,'tip bad')
+if(done===d.quiz.length)el(r,'div','得分  '+score+' / '+done,'tip')
+else if(a&&equal(a,q.answer))el(r,'div','回答正确','tip')
+let b=el(r,'div','','row')
+btn(b,'上一题',()=>{s.j--;s.pick=[]}).disabled=!s.j
+if(!a)btn(b,'提交答案',()=>{s.answers[s.j]=s.pick;s.pick=[]},'primary').disabled=!pick.length
+else btn(b,s.j===d.quiz.length-1?'查看速背卡':'下一题 →',()=>{s.pick=[];if(s.j===d.quiz.length-1){s.i=0;s.m=2}else s.j++},'primary')
+}
+try{localStorage[key]=JSON.stringify(s);$('status').textContent='已在当前浏览器保存。换设备或交给 AI 续学前，请导出进度。'}catch{$('status').textContent='当前浏览器无法自动保存，关闭前请导出进度。'}
+}
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{try{restore(await e.target.files[0].text());render()}catch(err){alert(err.message)}e.target.value=''}
+render()
+</script></html>
