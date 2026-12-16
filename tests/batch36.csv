@@ -1,0 +1,37 @@
+input,expected
+B AC 对 D 错,5
+b ac 对 d 错,5
+B，AC，对，D，错,5
+B AC √ D ×,5
+1.B 2.AC 3.对 4.D 5.错,5
+A AC 错 D 错,3
+a ac 错 d 错,3
+A，AC，错，D，错,3
+A AC × D ×,3
+1.A 2.AC 3.错 4.D 5.错,3
+C BC 对 A 错,2
+c bc 对 a 错,2
+C，BC，对，A，错,2
+C BC √ A ×,2
+1.C 2.BC 3.对 4.A 5.错,2
+B CA 对 D 错,5
+b ca 对 d 错,5
+B，CA，对，D，错,5
+B CA √ D ×,5
+1.B 2.CA 3.对 4.D 5.错,5
+AB AC 对 D 错,确认
+B AC 对 CD 错,确认
+BA CA 错 D 对,确认
+B BC 对 AD 对,确认
+B AAC 对 D 错,确认
+E AC 对 D 错,确认
+B AF 对 D 错,确认
+B AC 对 D,确认
+B AC,确认
+对,确认
+B AC 对 D 错 A,确认
+B 为什么不行？,确认
+第二题选什么,确认
+B AC 不确定 D 错,确认
+B AC 对 为什么 错,确认
+B AC 对 D 错？,确认

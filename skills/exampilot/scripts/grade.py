@@ -15,10 +15,21 @@ def normalize(token, allowed):
         return None
     return ''.join(sorted(token))
 
-def grade(key, allowed, reply):
-    if not key or len(allowed) != len(key):
+def parse_reply(reply):
+    text = unicodedata.normalize('NFKC',reply).strip(' \t\r\n,，、;；。')
+    # Parse labels before splitting answers: 、 can serve either role.
+    if re.match(r'[0-9]',text):
+        parts = re.split(r'(?:^|[\s,、;。]+)([0-9]+)\s*[.、:)。]\s*',text)
+        if parts[0] or parts[1::2] != [str(i) for i in range(1,len(parts)//2+1)]:
+            return []
+        return [x.strip() for x in parts[2::2]]
+    return re.split(r'[\s,、;。]+',text)
+
+
+def grade(key, allowed, reply, types=None):
+    if not key or len(allowed) != len(key) or (types is not None and len(types)!=len(key)):
         raise ValueError('请核对题数')
-    tokens = re.split(r'[\s,、;。]+', unicodedata.normalize('NFKC', reply).strip(' \t\r\n,，、;；。'))
+    tokens = parse_reply(reply)
     if len(tokens) != len(key):
         return {'status':'review'}
     unclear, wrong = [], []
@@ -26,7 +37,13 @@ def grade(key, allowed, reply):
         expected = normalize(k,a)
         if expected is None:
             raise ValueError('请核对答案表')
+        kind = types[n-1] if types is not None else (
+            '判断' if a=='判断' else '单选' if len(expected)==1 else '多选')
+        if kind not in ('判断','单选','多选') or (kind=='判断')!=(a=='判断') or (kind=='单选' and len(expected)!=1):
+            raise ValueError('请核对题型和答案表')
         actual = normalize(t,a)
+        if kind=='单选' and len(t)!=1:
+            actual = None
         if actual is None:
             unclear.append(n)
         elif expected != actual:
